@@ -14,5 +14,5 @@ export async function CreateUserController(
         },
     });
 
-    return response.json(product);
+    return response.status(201).json(product);
 }
