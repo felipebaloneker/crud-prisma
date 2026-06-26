@@ -7,12 +7,15 @@ export async function CreateUserController(
 ) {
     const { name, email } = request.body;
 
-    const product = await prismaClient.user.create({
-        data: {
-            name,
-            email,
-        },
+    const emailInUse = await prismaClient.user.findUnique({ where: { email } });
+
+    if (emailInUse) {
+        return response.status(409).json({ error: 'Email already in use' });
+    }
+
+    const user = await prismaClient.user.create({
+        data: { name, email },
     });
 
-    return response.json(product);
+    return response.status(201).json(user);
 }
