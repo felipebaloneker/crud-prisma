@@ -1,6 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { prismaClient } from '../database/prismaClient';
-import { AppError } from '../errors/AppError';
+import { userService } from '../services/UserService';
 
 export async function GetUserByIdController(
     request: Request,
@@ -8,16 +7,7 @@ export async function GetUserByIdController(
     next: NextFunction
 ) {
     try {
-        const { id } = request.params;
-
-        const user = await prismaClient.user.findUnique({
-            where: { id: Number(id) },
-        });
-
-        if (!user) {
-            throw new AppError('User not found', 404);
-        }
-
+        const user = await userService.findById(Number(request.params.id));
         return response.json(user);
     } catch (error) {
         next(error);

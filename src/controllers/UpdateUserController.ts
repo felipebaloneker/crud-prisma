@@ -1,6 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { prismaClient } from '../database/prismaClient';
-import { AppError } from '../errors/AppError';
+import { userService } from '../services/UserService';
 
 export async function UpdateUserController(
     request: Request,
@@ -8,22 +7,8 @@ export async function UpdateUserController(
     next: NextFunction
 ) {
     try {
-        const { id } = request.params;
         const { name, email } = request.body;
-
-        const existing = await prismaClient.user.findUnique({
-            where: { id: Number(id) },
-        });
-
-        if (!existing) {
-            throw new AppError('User not found', 404);
-        }
-
-        const user = await prismaClient.user.update({
-            where: { id: Number(id) },
-            data: { name, email },
-        });
-
+        const user = await userService.update(Number(request.params.id), { name, email });
         return response.json(user);
     } catch (error) {
         next(error);
