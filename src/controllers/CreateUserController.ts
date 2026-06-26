@@ -1,21 +1,27 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { prismaClient } from '../database/prismaClient';
+import { AppError } from '../errors/AppError';
 
 export async function CreateUserController(
     request: Request,
-    response: Response
+    response: Response,
+    next: NextFunction
 ) {
-    const { name, email } = request.body;
+    try {
+        const { name, email } = request.body;
 
-    const emailInUse = await prismaClient.user.findUnique({ where: { email } });
+        const emailInUse = await prismaClient.user.findUnique({ where: { email } });
 
-    if (emailInUse) {
-        return response.status(409).json({ error: 'Email already in use' });
+        if (emailInUse) {
+            throw new AppError('Email already in use', 409);
+        }
+
+        const user = await prismaClient.user.create({
+            data: { name, email },
+        });
+
+        return response.status(201).json(user);
+    } catch (error) {
+        next(error);
     }
-
-    const user = await prismaClient.user.create({
-        data: { name, email },
-    });
-
-    return response.status(201).json(user);
 }

@@ -1,19 +1,25 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { prismaClient } from '../database/prismaClient';
+import { AppError } from '../errors/AppError';
 
 export async function GetUserByIdController(
     request: Request,
-    response: Response
+    response: Response,
+    next: NextFunction
 ) {
-    const { id } = request.params;
+    try {
+        const { id } = request.params;
 
-    const user = await prismaClient.user.findUnique({
-        where: { id: Number(id) },
-    });
+        const user = await prismaClient.user.findUnique({
+            where: { id: Number(id) },
+        });
 
-    if (!user) {
-        return response.status(404).json({ error: 'User not found' });
+        if (!user) {
+            throw new AppError('User not found', 404);
+        }
+
+        return response.json(user);
+    } catch (error) {
+        next(error);
     }
-
-    return response.json(user);
 }

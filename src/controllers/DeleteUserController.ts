@@ -1,23 +1,29 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { prismaClient } from '../database/prismaClient';
+import { AppError } from '../errors/AppError';
 
 export async function DeleteUserController(
     request: Request,
-    response: Response
+    response: Response,
+    next: NextFunction
 ) {
-    const { id } = request.params;
+    try {
+        const { id } = request.params;
 
-    const existing = await prismaClient.user.findUnique({
-        where: { id: Number(id) },
-    });
+        const existing = await prismaClient.user.findUnique({
+            where: { id: Number(id) },
+        });
 
-    if (!existing) {
-        return response.status(404).json({ error: 'User not found' });
+        if (!existing) {
+            throw new AppError('User not found', 404);
+        }
+
+        await prismaClient.user.delete({
+            where: { id: Number(id) },
+        });
+
+        return response.status(204).send();
+    } catch (error) {
+        next(error);
     }
-
-    await prismaClient.user.delete({
-        where: { id: Number(id) },
-    });
-
-    return response.status(204).send();
 }
